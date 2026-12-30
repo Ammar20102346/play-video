@@ -1,0 +1,28 @@
+[package]
+name = "play-video"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Interactive Hyprland/Wayland screen recorder with PipeWire audio mixing"
+license = "MIT"
+readme = "README.md"
+keywords = ["wayland", "hyprland", "screen-recorder", "pipewire", "wf-recorder"]
+categories = ["command-line-utilities", "multimedia::video"]
+
+[[bin]]
+name = "play-video"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+# Keep the default unwinding panic strategy: if an unexpected panic occurs,
+# RAII guards still run to stop wf-recorder, unload temporary PipeWire modules
+# and remove partial recordings.
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
