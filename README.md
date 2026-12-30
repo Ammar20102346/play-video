@@ -176,3 +176,184 @@ rm -rf "$HOME/Videos/play-video"
 ## الرخصة
 
 MIT — راجع [LICENSE](LICENSE).
+
+---
+
+# English
+
+## What is play-video?
+
+`play-video` is a simple command-line screen recorder for **Arch Linux with Hyprland (Wayland)**. Despite its name, it **records** video; it does not play video.
+
+It can record:
+
+- A region you drag with the pointer.
+- A full monitor, with mouse selection when multiple monitors are available.
+- A window you click on.
+
+Audio options:
+
+- No audio (video only).
+- System audio only.
+- Microphone only.
+- System audio and microphone mixed together into one audio track.
+
+The result is saved as **MP4 (H.264 + AAC)** in:
+
+```text
+~/Videos/play-video/
+```
+
+## Download and install
+
+### 1) Clone the project
+
+```bash
+git clone https://github.com/Ammar20102346/play-video.git
+cd play-video
+```
+
+### 2) Install the requirements on Arch Linux
+
+```bash
+sudo pacman -S --needed \
+  hyprland wf-recorder slurp ffmpeg libpulse \
+  pipewire pipewire-pulse wireplumber rust
+```
+
+> Run `play-video` from a terminal inside a native Hyprland session. It does not use X11 or XWayland.
+
+### 3) Build and install
+
+```bash
+cargo build --release --locked
+install -Dm755 target/release/play-video "$HOME/.local/bin/play-video"
+```
+
+Or install directly with Cargo:
+
+```bash
+cargo install --path . --locked
+```
+
+If you get `play-video: command not found`, add the install directory to `PATH`:
+
+```bash
+# bash or zsh: add this line to ~/.bashrc or ~/.zshrc
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Then verify the installation:
+
+```bash
+play-video --version
+```
+
+## Usage
+
+From a terminal inside Hyprland, run:
+
+```bash
+play-video
+```
+
+You will see:
+
+```text
+Select capture mode:
+  1) Region
+  2) Full screen
+  3) Window
+```
+
+- **1) Region:** drag a rectangle with the pointer. Press `Esc` to cancel.
+- **2) Full screen:** a single monitor is selected automatically. With multiple monitors, click the monitor you want. Press `Esc` to cancel.
+- **3) Window:** click the window you want to record. Press `Esc` to cancel.
+
+Then answer the two audio questions:
+
+```text
+Record system audio? [Y/n]
+Record microphone audio? [y/N]
+```
+
+- `[Y/n]`: default **Yes**; press Enter to enable system audio.
+- `[y/N]`: default **No**; press Enter to disable the microphone.
+- `y`, `yes`, `n` and `no` are accepted case-insensitively.
+
+Recording starts with:
+
+```text
+Recording... Press Ctrl+C to stop and save.
+```
+
+Press **Ctrl+C** to stop and save. The saved path is printed:
+
+```text
+Recording saved successfully: /home/username/Videos/play-video/2026-12-30_14-30-00.mp4
+```
+
+If the filename already exists, a numeric suffix such as `_1` or `_2` is added instead of overwriting it.
+
+## Quick notes
+
+- **Recording defaults:** H.264 at CRF 20, 30 fps, with AAC audio when enabled.
+- **Audio mixing:** when both system and microphone audio are enabled, a temporary PipeWire mix is created and removed automatically afterward.
+- **No persistent changes:** default audio devices are never changed.
+- **One monitor per region:** a selected region must stay inside one monitor.
+- **Windows:** the window rectangle is captured as it was at selection time; it does not follow the window if moved or resized.
+- **Cancel:** pressing `Esc` before recording starts exits without creating any file.
+- **Cleanup:** on Ctrl+C or SIGTERM the recorder is stopped safely, temporary processes are cleaned up, and the final file is published only if it is valid and non-empty.
+- **Performance:** encoding is software-based (no GPU); 1440p or 4K recording can use significant CPU.
+
+## Quick troubleshooting
+
+**PipeWire is not running:**
+
+```bash
+systemctl --user status pipewire pipewire-pulse wireplumber
+systemctl --user start pipewire pipewire-pulse wireplumber
+pactl info
+```
+
+**Check or change default devices:**
+
+```bash
+pactl get-default-sink
+pactl get-default-source
+wpctl status
+pavucontrol
+```
+
+**Check required tools:**
+
+```bash
+command -v wf-recorder slurp hyprctl pactl
+hyprctl monitors
+```
+
+**Check that you are inside Hyprland/Wayland:**
+
+```bash
+echo "$XDG_SESSION_TYPE $WAYLAND_DISPLAY $HYPRLAND_INSTANCE_SIGNATURE"
+```
+
+If a tool is missing, the program prints its name and the `pacman` command needed to install it.
+
+## Full documentation
+
+For complete details — architecture, all options, detailed troubleshooting, limitations, verification results and a manual test checklist — see:
+
+- [`docs/REFERENCE.md`](docs/REFERENCE.md)
+
+## Uninstall
+
+```bash
+rm -f "$HOME/.local/bin/play-video"
+# Optional: remove recordings
+rm -rf "$HOME/Videos/play-video"
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
